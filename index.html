@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual Avançado: Gestão e Controle de Estoques</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --bg-light: #f8fafc;
+            --text-dark: #1e293b;
+            --white: #ffffff;
+            
+            /* Paleta Vibrante de Cores de Seções (Apenas Cores Sólidas e Gradients) */
+            --color-1: #3b82f6; /* Azul Dinâmico (Almoxarifado) */
+            --color-2: #ec4899; /* Rosa Choque (Giro e Níveis) */
+            --color-3: #f59e0b; /* Amarelo Âmbar (Inventário) */
+            --color-4: #10b981; /* Verde Esmeralda (Classificação e Métodos) */
+            --color-5: #8b5cf6; /* Roxo Moderno (Indicadores de Performance) */
+            --color-6: #f43f5e; /* Coral/Vermelho (Autogestão) */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Navbar e Menu Hamburger */
+        .navbar {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.2rem;
+            letter-spacing: 0.5px;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            z-index: 1100;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 28px;
+            height: 3px;
+            background-color: var(--white);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .nav-menu a:hover, .nav-menu a.active {
+            color: var(--white);
+        }
+
+        /* Container Principal */
+        .container {
+            max-width: 1200px;
+            margin: 80px auto 0;
+            padding: 2rem;
+        }
+
+        /* Header Principal (Estilo sem imagem de fundo) */
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: var(--white);
+            padding: 4rem 3rem;
+            border-radius: 24px;
+            margin-bottom: 3rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            color: #cbd5e1;
+        }
+
+        /* Grid de Layout Aberto */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+        }
+
+        /* Cards de Seção */
+        section {
+            background: var(--white);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.04);
+            border: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+
+        section:hover {
+            transform: translateY(-4px);
+        }
+
+        /* Banner das Seções com gradientes modernos no lugar de imagens */
+        .section-banner {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            padding: 2.5rem;
+        }
+
+        .section-header-tag {
+            color: var(--white);
+        }
+
+        .section-header-tag h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .section-content {
+            padding: 3rem;
+        }
+
+        /* Estilização Individual dos Banners por Gradiente */
+        #introducao-estoque { border-top: 8px solid var(--color-1); }
+        #introducao-estoque .section-banner { background: linear-gradient(135deg, #1e3a8a, var(--color-1)); }
+
+        #tecnicas-controle-1 { border-top: 8px solid var(--color-2); }
+        #tecnicas-controle-1 .section-banner { background: linear-gradient(135deg, #831843, var(--color-2)); }
+
+        #tecnicas-controle-2 { border-top: 8px solid var(--color-3); }
+        #tecnicas-controle-2 .section-banner { background: linear-gradient(135deg, #78350f, var(--color-3)); }
+
+        #tecnicas-controle-3 { border-top: 8px solid var(--color-4); }
+        #tecnicas-controle-3 .section-banner { background: linear-gradient(135deg, #064e3b, var(--color-4)); }
+
+        #indicadores-performance { border-top: 8px solid var(--color-5); }
+        #indicadores-performance .section-banner { background: linear-gradient(135deg, #4c1d95, var(--color-5)); }
+
+        #autogestao { border-top: 8px solid var(--color-6); }
+        #autogestao .section-banner { background: linear-gradient(135deg, #881337, var(--color-6)); }
+
+        h3 {
+            font-size: 1.4rem;
+            margin: 2rem 0 1rem;
+            color: var(--primary);
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 0.5rem;
+        }
+
+        p {
+            margin-bottom: 1.25rem;
+            color: #475569;
+            font-size: 1.05rem;
+            text-align: justify;
+        }
+
+        /* Blocos de Fórmula Formatados Nativamente em HTML/CSS */
+        .formula-card {
+            background-color: #f8fafc;
+            border-left: 5px solid var(--color-3);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+        }
+
+        .formula-title {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .formula-math {
+            font-family: 'Courier New', Courier, monospace;
+            background: #e2e8f0;
+            padding: 0.75rem;
+            border-radius: 8px;
+            display: inline-block;
+            font-size: 1rem;
+            color: #0f172a;
+            width: 100%;
+            box-sizing: border-box;
+            overflow-x: auto;
+        }
+
+        /* Tabelas */
+        .table-responsive {
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+        }
+
+        th, td {
+            padding: 1.25rem;
+            text-align: left;
+            font-size: 1rem;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: var(--white);
+            font-weight: 700;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        /* Checklists */
+        .checklist {
+            list-style: none;
+            margin: 1.5rem 0;
+        }
+
+        .checklist li {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            background: #f8fafc;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #e2e8f0;
+        }
+
+        .checklist li:hover {
+            background: #f1f5f9;
+        }
+
+        .checklist input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--color-4);
+            cursor: pointer;
+        }
+
+        .checklist li.checked {
+            text-decoration: line-through;
+            opacity: 0.65;
+        }
+
+        /* Estilos do Dashboard Interativo */
+        .interactive-dashboard {
+            background-color: #f1f5f9;
+            padding: 2rem;
+            border-radius: 16px;
+            margin: 2rem 0;
+            border: 2px dashed var(--color-5);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .dashboard-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .dashboard-card h5 {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .dashboard-card .metric {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--color-5);
+        }
+
+        .input-control {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            margin-top: 0.5rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Rodapé de Assinatura */
+        footer {
+            background-color: var(--primary);
+            color: #94a3b8;
+            text-align: center;
+            padding: 2.5rem 1rem;
+            margin-top: 4rem;
+            border-radius: 24px 24px 0 0;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            border-top: 4px solid var(--color-1);
+        }
+
+        footer strong {
+            color: var(--white);
+            font-weight: 700;
+        }
+
+        /* Responsividade */
+        @media (max-width: 992px) {
+            .hamburger {
+                display: flex;
+            }
+
+            .nav-menu {
+                position: fixed;
+                left: -100%;
+                top: 60px;
+                flex-direction: column;
+                background-color: var(--primary);
+                width: 100%;
+                height: calc(100vh - 60px);
+                text-align: center;
+                transition: 0.3s;
+                padding: 2rem;
+                gap: 2rem;
+            }
+
+            .nav-menu.active {
+                left: 0;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-brand">LOGÍSTICA EXCELÊNCIA</div>
+        <button class="hamburger" id="hamburger-btn">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <ul class="nav-menu" id="nav-menu">
+            <li><a href="#introducao-estoque" class="nav-link">Almoxarifado</a></li>
+            <li><a href="#tecnicas-controle-1" class="nav-link">Controle de Fluxo</a></li>
+            <li><a href="#tecnicas-controle-2" class="nav-link">Níveis & Inventário</a></li>
+            <li><a href="#tecnicas-controle-3" class="nav-link">Endereçamento & ABC</a></li>
+            <li><a href="#indicadores-performance" class="nav-link">KPIs Interativos</a></li>
+            <li><a href="#autogestao" class="nav-link">Autogestão</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1>Tratado de Gestão Patrimonial de Estoques</h1>
+            <p>Modelagem Prática, Controle de Almoxarifado e Diretrizes de Armazenagem de Alta Performance</p>
+        </header>
+
+        <div class="grid-layout">
+            
+            <section id="introducao-estoque">
+                <div class="section-banner">
+                    <div class="section-header-tag">
+                        <h2>O Ecossistema do Almoxarifado</h2>
+                    </div>
+                </div>
+                <div class="section-content">
+                    <h3>Como Funciona o Almoxarifado Técnico?</h3>
+                    <p>O almoxarifado técnico de uma empresa não deve ser enxergado apenas como uma área de depósito de mercadorias. Na rotina moderna, ele funciona como um pulmão estratégico. O almoxarife garante que cada peça, fluido ou componente eletrônico esteja exatamente onde deveria, perfeitamente identificado e protegido contra ações do tempo (oxidação, umidade e calor).</p>
+                    
+                    <p>A falta de rigor na triagem do recebimento ou o endereçamento incorreto nas prateleiras geram o famoso "estoque fantasma": a peça está registrada fisicamente no sistema, mas ninguém a localiza nos corredores quando a linha de produção ou manutenção mais precisa dela.</p>
+
+                    <h3>Classificação Prática de Itens de Almoxarifado</h3>
+                    <p>Para facilitar o fluxo operacional, organizamos os materiais em três grandes blocos de utilidade dentro do almoxarifado:</p>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="background-color: var(--color-1); width: 25%;">Categoria de Material</th>
+                                    <th style="background-color: var(--color-1);">Qual é o Critério de Recebimento?</th>
+                                    <th style="background-color: var(--color-1); width: 35%;">Como deve ser Armazenado?</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>MRO Técnico (Críticos)</strong></td>
+                                    <td>Verificação minuciosa de dimensões e análise de certificados de garantia do fabricante.</td>
+                                    <td>Áreas isoladas, livres de umidade e calor excessivo (ex: rolamentos de precisão e retentores).</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Insumos de Consumo Rápido</strong></td>
+                                    <td>Validação expressa de lotes de fabricação e validade física nas embalagens.</td>
+                                    <td>Acesso facilitado na altura dos olhos em gaveteiros de picking (ex: colas, graxas e fitas).</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>EPIs e Segurança</strong></td>
+                                    <td>Auditoria de conformidade ativa do Certificado de Aprovação (CA) do Ministério do Trabalho.</td>
+                                    <td>Estruturas porta-paletes integradas de fácil acesso para rápida distribuição em massa.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tecnicas-controle-1">
+                <div class="section-banner">
+                    <div class="section-header-tag">
+                        <h2>Métricas de Controle de Fluxo</h2>
+                    </div>
+                </div>
+                <div class="section-content">
+                    <h3>Giro, Cobertura e Ruptura Descomplicados</h3>
+                    <p>A principal dor de cabeça na gestão de estoques é balancear custos e disponibilidade. Para isso, os gerentes usam três parâmetros fundamentais:</p>
+                    <p>• <strong>Giro de Estoque:</strong> Indica quantas vezes as prateleiras foram totalmente esvaziadas e repostas no período. Quanto maior o giro, menos tempo o dinheiro da empresa fica parado.<br>
+                    • <strong>Cobertura:</strong> É a estimativa de tempo (em dias) que seu saldo físico atual aguenta atender a demanda de consumo antes de zerar.<br>
+                    • <strong>Ruptura:</strong> É a pior falha operacional: quando um funcionário solicita uma peça indispensável para trabalhar e o almoxarifado não a tem para entregar.</p>
+                    
+                    <h3>Cenário de Aplicação Prática: Filtro Hidráulico Industrial X-200</h3>
+                    <p>A tabela a seguir demonstra detalhadamente a execução matemática das métricas de fluxo aplicadas a um item de alta movimentação:</p>
+                    
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="background-color: var(--color-2);">Indicador de Fluxo</th>
+                                    <th style="background-color: var(--color-2);">Dados do Período (Mensal)</th>
+                                    <th style="background-color: var(--color-2);">Como Calcular Passo a Passo</th>
+                                    <th style="background-color: var(--color-2);">Análise Logística do Resultado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Giro de Estoque</strong></td>
+                                    <td>• Consumo Mensal = 300 unidades<br>• Saldo Médio em Prateleira = 50 unidades</td>
+                                    <td>Giro = Consumo / Saldo Médio<br>Giro = 300 / 50</td>
+                                    <td><strong>6.0 Giros/Mês</strong><br>O estoque deste filtro é renovado integralmente 6 vezes ao mês.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Cobertura de Estoque</strong></td>
+                                    <td>• Dias Úteis do Mês = 30 dias<br>• Giro Mensal Calculado = 6.0</td>
+                                    <td>Cobertura = Dias Úteis / Giro<br>Cobertura = 30 / 6</td>
+                                    <td><strong>5.0 Dias de Autonomia</strong><br>Se o fornecedor atrasar mais de 5 dias para entregar novas peças, o estoque zera.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Ruptura de Estoque</strong></td>
+                                    <td>• Requisições Feitas = 120 ordens<br>• Requisições Negadas por Falta de Item = 6</td>
+                                    <td>Ruptura = (Ordens Negadas / Ordens Feitas) * 100<br>Ruptura = (6 / 120) * 100</td>
+                                    <td><strong>5.0% de Ruptura</strong><br>De cada 100 tentativas de retirada, o almoxarifado falhou em entregar a peça em 5 delas.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tecnicas-controle-2">
+                <div class="section-banner">
+                    <div class="section-header-tag">
+                        <h2>Controle Dimensional e Auditorias Cíclicas</h2>
+                    </div>
+                </div>
+                <div class="section-content">
+                    <h3>Evitando que a Fábrica Pare: Estoque de Segurança e Ponto de Pedido</h3>
+                    <p>O almoxarife deve agir de forma preventiva. Não se espera o estoque zerar para fazer uma nova compra. Calculamos o <strong>Estoque de Segurança</strong> (sua reserva de emergência) e o <strong>Ponto de Pedido</strong> (o sinalizador de compra).</p>
+                    
+                    <h3>Cenário de Aplicação Prática: Válvula Reguladora VR-80</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="background-color: var(--color-3); width: 30%;">Etapa do Cálculo</th>
+                                    <th style="background-color: var(--color-3); width: 45%;">Passo a Passo da Equação</th>
+                                    <th style="background-color: var(--color-3); width: 25%;">Ação Prática Indicada</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>1. Parâmetros Coletados</strong></td>
+                                    <td>Consumo Diário Médio = 4 válvulas.<br>Prazo de Entrega do Fornecedor = 15 dias.</td>
+                                    <td>Monitore os prazos de entrega.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>2. Margem de Segurança</strong></td>
+                                    <td>Cálculo para suportar 5 dias de atraso extremo do fornecedor:<br>Estoque de Segurança = Consumo Diário * Dias de Margem<br>Estoque de Segurança = 4 * 5</td>
+                                    <td><strong>Manter 20 peças</strong> travadas apenas para contingências.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>3. Momento de Comprar (Ponto de Pedido)</strong></td>
+                                    <td>PP = (Consumo Diário * Prazo de Entrega) + Estoque de Segurança<br>PP = (4 * 15) + 20</td>
+                                    <td><strong>Ao bater 80 unidades</strong> no saldo, o sistema deve disparar nova compra.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3>Diferença Crucial no Cálculo de Acuracidade</h3>
+                    <p>Para garantir que seu inventário seja profissional, o auditor separa a acuracidade de duas maneiras diferentes:</p>
+                    <p>• <strong>Acuracidade de SKU (Foco Operacional/Localização):</strong> Avalia se as gavetas estão organizadas. É um cálculo binário simples: bateu ou não bateu o endereço físico com o sistema?</p>
+                    <p>• <strong>Acuracidade de Quantidade (Foco Fiscal/Financeiro):</strong> Avalia o impacto real da variação de quantidade física contra o sistema, tratando os desvios como valores absolutos para que sobras de um item não mascarem a falta de outro.</p>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="background-color: var(--color-3);">Cód. SKU</th>
+                                    <th style="background-color: var(--color-3);">Componente Avaliado</th>
+                                    <th style="background-color: var(--color-3);">Saldo no Computador (ERP)</th>
+                                    <th style="background-color: var(--color-3);">Contagem Física Real</th>
+                                    <th style="background-color: var(--color-3);">Variação Absoluta (|Sist - Fís|)</th>
+                                    <th style="background-color: var(--color-3);">Resultado de SKU</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>#9012</td>
+                                    <td>Rolamento Autocompensador</td>
+                                    <td>45 unidades</td>
+                                    <td>45 unidades</td>
+                                    <td>0 unidades</td>
+                                    <td><span style="color: green; font-weight: bold;">✔ Bateu</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#4521</td>
+                                    <td>Retentor Nitrílico 50mm</td>
+                                    <td>120 unidades</td>
+                                    <td>118 unidades</td>
+                                    <td>2 unidades</td>
+                                    <td><span style="color: red; font-weight: bold;">✘ Divergente</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#1104</td>
+                                    <td>Acoplamento Flexível AC-10</td>
+                                    <td>12 unidades</td>
+                                    <td>12 unidades</td>
+                                    <td>0 unidades</td>
+                                    <td><span style="color: green; font-weight: bold;">✔ Bateu</span></td>
+                                </tr>
+                                <tr style="background-color: #fef3c7; font-weight: bold;">
+                                    <td colspan="2">Consolidado Total da Auditoria</td>
+                                    <td>Soma ERP = 177 un.</td>
+                                    <td>Soma Real = 175 un.</td>
+                                    <td>Desvio Absoluto = 2 un.</td>
+                                    <td>2 SKUs Corretos de 3</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="formula-card">
+                        <div class="formula-title">Fórmula 1: Acuracidade de Registro (SKU)</div>
+                        <p>Focada na acuracidade de localização e controle do almoxarifado:</p>
+                        <div class="formula-math">
+                            Acuracidade SKU = (SKUs Sem Divergência ÷ Total de SKUs Auditados) × 100 <br>
+                            Acuracidade SKU = (2 ÷ 3) × 100 = 66.6%
+                        </div>
+                    </div>
+
+                    <div class="formula-card" style="border-left-color: var(--color-5);">
+                        <div class="formula-title" style="color: var(--color-5);">Fórmula 2: Acuracidade de Quantidade (Foco de Auditoria e Financeiro)</div>
+                        <p>Evita distorções aplicando a variação absoluta sobre o saldo esperado do sistema:</p>
+                        <div class="formula-math">
+                            Acuracidade Qtd = [1 - (Soma dos Desvios Absolutos ÷ Soma das Quantidades do Sistema)] × 100 <br>
+                            Acuracidade Qtd = [1 - (2 ÷ 177)] × 100 = 98.8%
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tecnicas-controle-3">
+                <div class="section-banner">
+                    <div class="section-header-tag">
+                        <h2>Endereçamento e Curva ABC no Almoxarifado</h2>
+                    </div>
+                </div>
+                <div class="section-content">
+                    <h3>Organização Espacial Inteligente</h3>
+                    <p>O conceito da Curva ABC dita que o almoxarifado deve ser projetado baseado na movimentação física e valor financeiro de cada peça:</p>
+                    <p>• <strong>Itens Classe A:</strong> Poucos itens que representam o maior valor do estoque (~80% do investimento). Devem ser trancados e monitorados com acesso restrito.<br>
+                    • <strong>Itens Classe B:</strong> Peças de movimentação e custo intermediários.<br>
+                    • <strong>Itens Classe C:</strong> Cerca de metade de todo o estoque do almoxarifado em quantidade, mas de baixo valor unitário (ex: parafusos, porcas, arruelas). Devem ficar de fácil acesso nos gaveteiros principais para agilizar as retiradas diárias da equipe técnica.</p>
+
+                    <h3>Como Garantir um Fluxo de Entrada Perfeito?</h3>
+                    <p>Siga sempre este checklist rigoroso no recebimento das novas cargas para anular erros de estoque no sistema:</p>
+                    <ul class="checklist">
+                        <li><input type="checkbox"> <strong>Validação Documental:</strong> Bater a Nota Fiscal física de entrega com a Ordem de Compra aprovada no sistema.</li>
+                        <li><input type="checkbox"> <strong>Controle de Qualidade:</strong> Examinar a presença de avarias, rasgos na embalagem ou pontos de ferrugem inicial.</li>
+                        <li><input type="checkbox"> <strong>Identificação de Posição:</strong> Etiquetar o lote com código de barras integrado ao sistema WMS.</li>
+                        <li><input type="checkbox"> <strong>Armazenagem de Destino (Put-away):</strong> Alocar as peças em seus devidos gaveteiros e confirmar a posição no coletor de dados.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="indicadores-performance">
+                <div class="section-banner">
+                    <div class="section-header-tag">
+                        <h2>Indicadores de Performance (KPIs)</h2>
+                    </div>
+                </div>
+                <div class="section-content">
+                    <h3>Visualizando Resultados: Tomada de Decisão com Base em Dados</h3>
+                    <p>Os indicadores de performance mostram se os processos logísticos estão operando dentro do padrão de qualidade. Abaixo, implementamos o **Simulador Interativo de Auditoria**. Experimente alterar os números das quantidades do sistema e das contagens físicas para comparar de forma clara e interativa as duas metodologias de acuracidade!</p>
+                    
+                    <div class="interactive-dashboard">
+                        <h4 style="margin-top:0;">📊 Simulador Avançado de Acuracidade de Estoque (Auditoria Real)</h4>
+                        <p style="font-size:0.95rem; margin-bottom: 1.5rem;">Insira dados de amostragem de 3 SKUs para recalcular automaticamente os dois KPIs:</p>
+                        
+                        <div class="table-responsive" style="margin-bottom: 1.5rem;">
+                            <table style="background: transparent;">
+                                <thead>
+                                    <tr>
+                                        <th>Item de Auditoria</th>
+                                        <th>Quantidade no Sistema (ERP)</th>
+                                        <th>Quantidade Física (Contada)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>SKU 1 (Filtro X)</strong></td>
+                                        <td><input type="number" id="sku1-sys" class="input-control" value="100" style="margin-top:0;"></td>
+                                        <td><input type="number" id="sku1-phy" class="input-control" value="98" style="margin-top:0;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>SKU 2 (Válvula Y)</strong></td>
+                                        <td><input type="number" id="sku2-sys" class="input-control" value="50" style="margin-top:0;"></td>
+                                        <td><input type="number" id="sku2-phy" class="input-control" value="50" style="margin-top:0;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>SKU 3 (Retentor Z)</strong></td>
+                                        <td><input type="number" id="sku3-sys" class="input-control" value="300" style="margin-top:0;"></td>
+                                        <td><input type="number" id="sku3-phy" class="input-control" value="295" style="margin-top:0;"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="dashboard-grid">
+                            <div class="dashboard-card" style="border-bottom: 4px solid var(--color-1);">
+                                <h5>Acuracidade de SKU (Localização)</h5>
+                                <div class="metric" id="dash-sku-accuracy">66.7%</div>
+                                <span style="font-size: 0.8rem; color: #64748b;">(2 de 3 SKUs corretos)</span>
+                            </div>
+                            <div class="dashboard-card" style="border-bottom: 4px solid var(--color-5);">
+                                <h5>Acuracidade de Quantidade (Absoluta)</h5>
+                                <div class="metric" id="dash-qty-accuracy">98.4%</div>
+                                <span style="font-size: 0.8rem; color: #64748b;">(Desvio Absoluto de 7 un.)</span>
+                            </div>
+                            <div class="dashboard-card" style="border-bottom: 4px solid var(--color-4);">
+                                <h5>Status da Auditoria</h5>
+                                <div class="metric" id="dash-audit-status" style="font-size:1.4rem;">Excelente</div>
+                                <span style="font-size: 0.8rem; color: #64748b;">Avaliação Geral</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="autogestao">
+                <div class="section-banner">
+                    <div class="section-header-tag">
+                        <h2>Autogestão e Produtividade</h2>
+                    </div>
+                </div>
+                <div class="section-content">
+                    <h3>Gerenciamento de Tempo Aplicado ao Almoxarifado</h3>
+                    <p>No ritmo acelerado do almoxarifado, o operador é constantemente interrompido por chamados urgentes. Para manter um alto padrão de entregas e evitar estresse, aplica-se a **Matriz de Eisenhower** para classificar as ações diárias do almoxarife:</p>
+                    
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="background-color: var(--color-6); width: 50%;">Urgente e Importante (Tratar Imediatamente)</th>
+                                    <th style="background-color: var(--color-6); width: 50%;">Importante, mas Não Urgente (Planejar)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>• Separar e entregar peças para corrigir uma máquina parada na linha produtiva.<br>• Receber e dar entrada imediata em cargas perecíveis ou de alto valor na doca.</td>
+                                    <td>• Realizar a contagem diária dos inventários cíclicos de parafusos.<br>• Organizar o layout de prateleiras obsoletas para liberar espaço físico útil.</td>
+                                </tr>
+                                <tr style="font-weight: bold; background-color: #fff1f2; color: var(--primary);">
+                                    <th>Urgente, mas Não Importante (Delegar / Agilizar)</th>
+                                    <th>Nem Urgente, nem Importante (Eliminar do Dia)</th>
+                                </tr>
+                                <tr>
+                                    <td>• Preencher controles em planilhas secundárias de controle manual (pode ser integrado ao coletor digital).</td>
+                                    <td>• Reorganizar peças que já foram identificadas e estão etiquetadas em local adequado apenas por capricho visual secundário.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <footer>
+            <p>Desenvolvido para Capacitação Profissional &copy; 2026 | Produzido por <strong>Wilson Penha Filgueiras</strong></p>
+        </footer>
+    </div>
+
+    <script>
+        // Lógica do Menu Hamburger
+        const hamburgerBtn = document.getElementById('hamburger-btn');
+        const navMenu = document.getElementById('nav-menu');
+
+        hamburgerBtn.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            hamburgerBtn.classList.toggle('open');
+        });
+
+        // Fechar o menu ao clicar em um link (no mobile) e rolar suavemente
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                navMenu.classList.remove('active');
+                
+                // Rolar suavemente até o elemento correspondente
+                const targetId = link.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                if (targetSection) {
+                    e.preventDefault();
+                    targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Checklists Interativos
+        document.querySelectorAll('.checklist li').forEach(item => {
+            const checkbox = item.querySelector('input[type="checkbox"]');
+            
+            checkbox.addEventListener('change', () => {
+                if(checkbox.checked) {
+                    item.classList.add('checked');
+                } else {
+                    item.classList.remove('checked');
+                }
+            });
+
+            item.addEventListener('click', (e) => {
+                if (e.target !== checkbox) {
+                    checkbox.checked = !checkbox.checked;
+                    checkbox.dispatchEvent(new Event('change'));
+                }
+            });
+        });
+
+        // Lógica de cálculo do Dashboard Interativo (Métodos Avançados de Auditoria)
+        const s1Sys = document.getElementById('sku1-sys');
+        const s1Phy = document.getElementById('sku1-phy');
+        const s2Sys = document.getElementById('sku2-sys');
+        const s2Phy = document.getElementById('sku2-phy');
+        const s3Sys = document.getElementById('sku3-sys');
+        const s3Phy = document.getElementById('sku3-phy');
+        
+        const displaySkuAccuracy = document.getElementById('dash-sku-accuracy');
+        const displayQtyAccuracy = document.getElementById('dash-qty-accuracy');
+        const displayAuditStatus = document.getElementById('dash-audit-status');
+
+        function calcularDashboard() {
+            // Parser de valores das inputs
+            let sys1 = Math.max(0, parseInt(s1Sys.value) || 0);
+            let phy1 = Math.max(0, parseInt(s1Phy.value) || 0);
+            let sys2 = Math.max(0, parseInt(s2Sys.value) || 0);
+            let phy2 = Math.max(0, parseInt(s2Phy.value) || 0);
+            let sys3 = Math.max(0, parseInt(s3Sys.value) || 0);
+            let phy3 = Math.max(0, parseInt(s3Phy.value) || 0);
+
+            // 1. Cálculo da Acuracidade de SKU (Método Operacional - Binário)
+            let skusCorretos = 0;
+            if (sys1 === phy1) skusCorretos++;
+            if (sys2 === phy2) skusCorretos++;
+            if (sys3 === phy3) skusCorretos++;
+            
+            let skuAccuracyVal = (skusCorretos / 3) * 100;
+
+            // 2. Cálculo da Acuracidade de Quantidade (Desvio Absoluto - Método de Auditoria)
+            let sumSys = sys1 + sys2 + sys3;
+            let sumAbsDiff = Math.abs(sys1 - phy1) + Math.abs(sys2 - phy2) + Math.abs(sys3 - phy3);
+            
+            let qtyAccuracyVal = sumSys > 0 ? (1 - (sumAbsDiff / sumSys)) * 100 : 0;
+            if (qtyAccuracyVal < 0) qtyAccuracyVal = 0; // Evita valores negativos se a distorção for maior que o estoque
+
+            // Atualização no Dashboard
+            displaySkuAccuracy.textContent = skuAccuracyVal.toFixed(1) + "%";
+            displayQtyAccuracy.textContent = qtyAccuracyVal.toFixed(1) + "%";
+
+            // Lógica de Classificação Baseada na Acuracidade de Quantidade (Financeira)
+            if (qtyAccuracyVal >= 99) {
+                displayAuditStatus.textContent = "Excelente";
+                displayAuditStatus.style.color = "var(--color-4)"; // Verde
+            } else if (qtyAccuracyVal >= 95) {
+                displayAuditStatus.textContent = "Aceitável";
+                displayAuditStatus.style.color = "var(--color-1)"; // Azul
+            } else if (qtyAccuracyVal >= 90) {
+                displayAuditStatus.textContent = "Alerta";
+                displayAuditStatus.style.color = "var(--color-3)"; // Amarelo
+            } else {
+                displayAuditStatus.textContent = "Crítico";
+                displayAuditStatus.style.color = "var(--color-6)"; // Vermelho
+            }
+        }
+
+        // Adiciona ouvintes de evento a todos os inputs do Simulador
+        [s1Sys, s1Phy, s2Sys, s2Phy, s3Sys, s3Phy].forEach(input => {
+            input.addEventListener('input', calcularDashboard);
+        });
+        
+        // Executa o primeiro cálculo na montagem da tela
+        calcularDashboard();
+    </script>
+</body>
+</html>
